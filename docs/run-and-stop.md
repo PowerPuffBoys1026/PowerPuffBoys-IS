@@ -299,6 +299,10 @@ Start-Service postgresql-x64-18
 | `AUTH_RATE_LIMIT_MAX` | `20` | Login/register attempts per IP per window (raise for shared Wi-Fi) |
 | `AUTH_RATE_LIMIT_WINDOW_MS` | `900000` | Auth rate-limit window in milliseconds |
 
+Recommended values for demos, shared public IPs and slow Wi-Fi, plus
+troubleshooting for timeouts and `429` responses, are in
+[`server/README.md` § Mobile-network tuning](../server/README.md#mobile-network-tuning).
+
 ---
 
 ## 6. Troubleshooting
