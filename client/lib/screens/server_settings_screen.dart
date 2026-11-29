@@ -91,6 +91,7 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen> {
   Future<void> _reset() async {
     final navigator = Navigator.of(context);
     await ServerConfig.clearOverride();
+    await ServerConfig.clearLastDiscovered();
     if (!mounted) return;
     final baseUrl = ServerConfig.normalizeBaseUrl(AppConfig.apiBaseUrl);
     _controller.text = baseUrl;
@@ -114,11 +115,12 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'The phone and the PC must be on the same Wi-Fi. Use '
-                'Auto-detect below to find the PC, then confirm the address '
-                'before the app will use it. You can also enter it manually. '
-                'Only save an address you trust: plain HTTP can expose your '
-                'password on shared Wi-Fi.',
+                'The phone and the PC must be on the same Wi-Fi. Debug builds '
+                'find the PC on launch; release builds stay on the build '
+                'default until you use Auto-detect below and confirm the '
+                'address. You can also enter it manually. Only save an address '
+                'you trust: plain HTTP can expose your password on shared '
+                'Wi-Fi.',
               ),
               const SizedBox(height: 24),
               TextField(

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,16 +12,28 @@ import 'server_addresses_fallback.dart'
 /// current network instead of a hard-coded PC IP.
 class ServerConfig {
   static const _overrideKey = 'classmate_api_base_url';
+  static const _lastDiscoveredKey = 'classmate_api_last_discovered';
   static const _probeTimeout = Duration(milliseconds: 400);
   static const _manualTimeout = Duration(seconds: 3);
   static const _batchSize = 48;
 
-  /// Stored manual override → build-time fallback. LAN discovery is a separate,
-  /// user-confirmed action in Server settings, so startup never silently
-  /// connects to an unverified host or blocks the UI.
+  /// Stored manual override → (debug only) cached/discovered LAN address →
+  /// build-time fallback.
+  ///
+  /// Release builds never silently connect to a probed host; they stay on the
+  /// build default until the user reviews and saves an address in Server
+  /// settings. Debug builds auto-detect so `flutter run` on a phone works.
   static Future<String> resolve() async {
     final override = await loadOverride();
-    return override ?? AppConfig.apiBaseUrl;
+    if (override != null) return override;
+
+    if (kDebugMode) {
+      final cached = await loadLastDiscovered();
+      if (cached != null) return cached;
+      final discovered = await discover();
+      if (discovered != null) return discovered;
+    }
+    return AppConfig.apiBaseUrl;
   }
 
   static Future<String?> loadOverride() async {
@@ -38,6 +51,24 @@ class ServerConfig {
   static Future<void> clearOverride() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_overrideKey);
+  }
+
+  /// Last debug-discovered address, reused so later launches skip the scan.
+  static Future<String?> loadLastDiscovered() async {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getString(_lastDiscoveredKey);
+    if (value == null || value.trim().isEmpty) return null;
+    try {
+      return normalizeBaseUrl(value);
+    } on FormatException {
+      await clearLastDiscovered();
+      return null;
+    }
+  }
+
+  static Future<void> clearLastDiscovered() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_lastDiscoveredKey);
   }
 
   /// Accepts `192.168.5.234:3000`, `http://192.168.5.234:3000` and URLs that
@@ -91,7 +122,14 @@ class ServerConfig {
         ),
       );
       for (var index = 0; index < results.length; index++) {
-        if (results[index]) return batch[index];
+        if (results[index]) {
+          final found = batch[index];
+          if (kDebugMode) {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString(_lastDiscoveredKey, found);
+          }
+          return found;
+        }
       }
     }
     return null;

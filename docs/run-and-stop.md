@@ -217,14 +217,16 @@ app now resolves the API at startup instead of baking one PC IP into the build:
    flutter run -d <device-id>
    ```
 
-   The app opens immediately; it does not silently connect to a LAN host on
-   startup. On first use (and after Wi-Fi changes), tap **Server settings** on
-   the login screen, then tap **Auto-detect on this Wi-Fi**.
+   In a debug build (`flutter run`) the app opens immediately and discovers the
+   PC on the current LAN in the background; a release build does **not**
+   auto-detect. On a release build, or if discovery fails, tap **Server
+   settings** on the login screen, then **Auto-detect on this Wi-Fi**.
 4. Review the address the app found (or enter the one from
    `npm run mobile:config`, for example `http://192.168.5.234:3000/api`), test
    it, and tap **Save and use this server** to confirm. The override is stored
    on the device, so rebuilding is not required when the Wi-Fi changes; use
-   **Reset to build default** to clear it and sign out.
+   **Reset to build default** to clear it and sign out. Debug discoveries are
+   cached too, so later launches skip the scan.
 5. Confirm from the phone browser: `http://<pc-ip>:3000/api/health`.
 6. If you open the **Web** client on the phone, add `http://<pc-ip>:8080` to
    `CORS_ORIGIN` in `server/.env`, restart the API, then set the same base URL in
@@ -238,6 +240,10 @@ Notes:
 - Both devices must be on the same Wi-Fi and no VPN may be active. If the PC IP
   changed, re-run `npm run mobile:config` or use **Auto-detect on this Wi-Fi**
   and confirm the new address in Server settings.
+- If login fails with `Connection refused ... address = localhost` on a phone,
+  the app is still pointed at `http://localhost:3000/api`, which is the phone
+  itself. In a debug build, wait for discovery and check the URL at the bottom
+  of the login screen; in a release build, set the address in Server settings.
 - The Android manifest allows `INTERNET` and cleartext LAN HTTP in development;
   switch to HTTPS before any real deployment.
 - iOS builds require macOS/Xcode and cannot be verified on this Windows machine.
