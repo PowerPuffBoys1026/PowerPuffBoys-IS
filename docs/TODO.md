@@ -2,7 +2,7 @@
 
 _Actionable to-do list for the ClassMate system (server, web, client). Label: **backlogs**._
 
-_Last updated: 2026-11-12 (branches: `feat/db-stored-procedures-security` @ `2874a11`, `feat/v2-ui-ux-integration` @ `498f046`)._
+_Last updated: 2026-11-29 (branches: `feat/db-stored-procedures-security` @ `2874a11`, `feat/v2-ui-ux-integration` @ `498f046`, `fix/android-lan-auto-discovery` @ `13965ac`)._
 
 ## High priority
 
@@ -36,6 +36,12 @@ _Last updated: 2026-11-12 (branches: `feat/db-stored-procedures-security` @ `287
 
 - [ ] **Flutter client compatibility check**
   - Verify `client/` works end-to-end against refactored/v2 API (auth, CRUD, dashboard, v2 features), including delete/recycle responses and error handling.
+
+- [ ] **Mobile login fails with `Connection refused` to `localhost:3000` (#45)**
+  - Error: `_ClientSocketException ... Connection refused ... address = localhost, port = 36082, uri=http://localhost:3000/api/auth/login`; API shown is `http://localhost:3000/api`.
+  - On Android, `localhost` is the phone itself. Debug builds now auto-detect the LAN address after the UI renders (PR #34 / `13965ac`); release builds still need a safe first-run prompt and a readable error.
+  - Tasks: block login with a clear “set server address” prompt when the base URL is localhost on a physical device; replace the raw socket exception with guidance to Server settings / `npm run mobile:config`; verify debug **and** release on a device that the LAN URL is used and login succeeds.
+  - GitHub: https://github.com/PowerPuffBoys1026/PowerPuffBoys-IS/issues/45
 
 - [ ] **CORS/LAN configuration**
   - Document/validate `CORS_ORIGIN`, bind/port, and firewall for non-localhost/LAN use; keep safe defaults for local dev. (`server/src/config.js`)
