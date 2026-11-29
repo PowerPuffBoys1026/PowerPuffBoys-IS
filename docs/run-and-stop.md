@@ -204,10 +204,12 @@ the PC's LAN address instead:
 
 1. In `server/`, run `npm run mobile:config`. It prints your LAN IPv4 address,
    the exact `--dart-define` flag to use, the phone health-check URL, and the
-   Windows Firewall command.
+   Windows Firewall command. The URL scheme follows `API_SCHEME` in `.env`
+   (`http` for local development, `https` when a TLS proxy fronts the API).
 2. Allow port 3000 through Windows Firewall once (the script prints the
    command; see also §3), and keep the API running with `npm run dev`.
-3. Enable USB debugging on the phone, connect it, then run:
+3. Enable USB debugging on the phone, connect it, then run the exact
+   `flutter run ... --dart-define=API_BASE_URL=...` command printed in step 1:
 
    ```powershell
    cd client
@@ -217,15 +219,29 @@ the PC's LAN address instead:
 
    Replace `<pc-ip>` with the address from step 1. On the Android emulator use
    `http://10.0.2.2:3000/api` instead.
-4. Confirm from the phone browser: `http://<pc-ip>:3000/api/health`.
-5. If you open the **Web** client on the phone, add `http://<pc-ip>:8080` to
-   `CORS_ORIGIN` in `server/.env`, restart the API, then run with
+4. Confirm from the phone browser with the health URL printed in step 1
+   (`http://<pc-ip>:3000/api/health` for local HTTP, or the `https://` URL when
+   using a TLS proxy).
+5. If you open the **Web** client on the phone, add its HTTP/HTTPS origin to
+   `CORS_ORIGIN` in `server/.env`, restart the API, then run with the matching
+   base URL, e.g.
    `flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://<pc-ip>:3000/api`.
+
+### HTTPS on the LAN / deployment
+
+Plain HTTP is only for a trusted local Wi-Fi. For a shared or deployed API,
+terminate TLS at a reverse proxy, set `HOST=127.0.0.1` so the API's cleartext
+port is loopback-only, and set `API_SCHEME=https` (plus `API_HOST` if clients use
+a public hostname or tunnel) in `server/.env`. For LAN testing, issue a local CA
+certificate with `mkcert`, serve it through Caddy/Nginx, and install the CA on
+the phone before opening the HTTPS health URL. Full PowerShell and Caddyfile
+examples are in [`server/README.md`](../server/README.md#https-setup).
 
 Notes:
 
-- The Android manifest allows `INTERNET` and cleartext LAN HTTP in development;
-  switch to HTTPS before any real deployment.
+- The Android debug manifest allows cleartext LAN HTTP in development; release
+  builds must require HTTPS (coordinate the debug-only manifest change with the
+  client developer).
 - iOS builds require macOS/Xcode and cannot be verified on this Windows machine.
 
 ---

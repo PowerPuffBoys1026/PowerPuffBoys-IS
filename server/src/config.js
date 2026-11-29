@@ -28,6 +28,8 @@ const path = require('node:path');
 
 const config = {
   port: Number(process.env.PORT) || 3000,
+  // Behind a TLS reverse proxy, set HOST=127.0.0.1 so cleartext is not exposed on the LAN.
+  host: process.env.HOST || '0.0.0.0',
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   appTimezone,

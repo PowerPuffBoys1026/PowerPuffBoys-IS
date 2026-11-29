@@ -1,7 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { lanAddresses, render } = require('../scripts/mobile-config');
+const {
+  lanAddresses,
+  apiBaseUrl,
+  normalizeScheme,
+  render,
+} = require('../scripts/mobile-config');
 
 test('lanAddresses returns only non-internal IPv4 interfaces', () => {
   for (const address of lanAddresses()) {
@@ -51,4 +56,64 @@ test('render explains what to do when there is no LAN address', () => {
 test('render shows an explicit host override when provided', () => {
   const output = render({ port: 3000, addresses: [], host: 'http://tunnel.example.com' });
   assert.match(output, /API host override: http:\/\/tunnel\.example\.com/);
+});
+
+test('normalizeScheme accepts http/https and rejects other values', () => {
+  assert.equal(normalizeScheme(undefined), 'http');
+  assert.equal(normalizeScheme(' HTTPS '), 'https');
+  assert.throws(() => normalizeScheme('ftp'), /API_SCHEME must be http or https/);
+});
+
+test('apiBaseUrl combines the scheme and port for a bare host', () => {
+  assert.equal(
+    apiBaseUrl({ scheme: 'https', port: 3000, host: 'api.example.com', address: '192.168.1.25' }),
+    'https://api.example.com:3000/api',
+  );
+  assert.equal(
+    apiBaseUrl({ scheme: 'https', port: 3000, host: '', address: '192.168.1.25' }),
+    'https://192.168.1.25:3000/api',
+  );
+});
+
+test('a full URL host override determines the scheme and avoids a duplicated /api', () => {
+  const output = render({
+    port: 3001,
+    addresses: [],
+    host: 'https://api.example.com/api/',
+  });
+
+  assert.match(output, /API scheme: http \(/);
+  assert.match(output, /API host override: https:\/\/api\.example\.com\/api\//);
+  assert.match(output, /--dart-define=API_BASE_URL=https:\/\/api\.example\.com\/api/);
+  assert.match(output, /https:\/\/api\.example\.com\/api\/health/);
+  assert.doesNotMatch(output, /No LAN IPv4 address was found/);
+  assert.match(output, /Certificate Trust Settings/);
+});
+
+test('render shows HTTPS URLs and phone trust steps for a TLS proxy', () => {
+  const output = render({
+    port: 3000,
+    addresses: [{ name: 'Wi-Fi', address: '192.168.1.25' }],
+    host: '',
+    scheme: 'https',
+  });
+
+  assert.match(output, /API scheme: https/);
+  assert.match(output, /--dart-define=API_BASE_URL=https:\/\/192\.168\.1\.25:3000\/api/);
+  assert.match(output, /https:\/\/192\.168\.1\.25:3000\/api\/health/);
+  assert.match(output, /CORS_ORIGIN=.*https:\/\/192\.168\.1\.25:8080/);
+  assert.match(output, /mkcert -CAROOT/);
+  assert.match(output, /CA certificate/);
+  assert.doesNotMatch(output, /Plain HTTP is local-development only/);
+});
+
+test('render keeps the local-development warning for plain HTTP', () => {
+  const output = render({
+    port: 3000,
+    addresses: [{ name: 'Wi-Fi', address: '192.168.1.25' }],
+    host: '',
+  });
+
+  assert.match(output, /Plain HTTP is local-development only/);
+  assert.match(output, /Use API_SCHEME=https/);
 });
