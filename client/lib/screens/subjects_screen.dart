@@ -71,11 +71,14 @@ class SubjectsScreen extends StatelessWidget {
       body: subjects.isEmpty
           ? const Center(child: Text('No subjects yet. Tap + to add one.'))
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               children: [
                 for (final s in subjects)
                   Card(
+                    margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
                       leading: CircleAvatar(
                         backgroundColor: hexToColor(s.color),
                         child: Text(s.code.isEmpty ? '?' : s.code[0], style: const TextStyle(color: Colors.white)),

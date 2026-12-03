@@ -35,12 +35,13 @@ class AttendanceScreen extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       children: [
         for (final s in summary)
           Card(
+            margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -58,16 +59,16 @@ class AttendanceScreen extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: (s.attendanceRate ?? 0) / 100,
                     minHeight: 8,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text('Attendance ${s.attendanceRate ?? 0}% · '
                       '${s.present} present, ${s.absent} absent, ${s.late} late'),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton.tonalIcon(

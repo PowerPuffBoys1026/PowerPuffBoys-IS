@@ -1,10 +1,12 @@
 /// App-wide configuration.
 ///
-/// Override the API base URL at build/run time, e.g.:
-///   flutter run -d edge --dart-define=API_BASE_URL=http://localhost:3000/api
+/// `API_BASE_URL` is the build default and the release-build address. Debug
+/// builds auto-discover the API on the device's current LAN after showing the
+/// UI; release builds require a reviewed address saved in Server settings.
 class AppConfig {
-  static const String apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://localhost:3000/api',
-  );
+  static const String explicitApiBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const String localBaseUrl = 'http://localhost:3000/api';
+
+  static final String apiBaseUrl =
+      explicitApiBaseUrl.isEmpty ? localBaseUrl : explicitApiBaseUrl;
 }
