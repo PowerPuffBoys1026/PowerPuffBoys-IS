@@ -16,6 +16,7 @@ attendance records so edits cannot leave a stale number behind.
 | `004_v2_features.sql` | Profile/schedule extensions, study sessions, grades, recycle bin, attachments |
 | `005_stored_procedures.sql` | Shared routines for attendance summary, dashboard, marking attendance and work status |
 | `006_mobile_query_indexes.sql` | Date and day-of-week indexes for mobile filters |
+| `007_fix_routine_search_path.sql` | Pins routines to `classmate, public, pg_temp` so they work with either schema layout |
 
 Detailed ERD: [`plan.md`](plan.md) §4. Tables are always scoped to
 `user_id`; the API filters by the JWT user so one account cannot read another's
