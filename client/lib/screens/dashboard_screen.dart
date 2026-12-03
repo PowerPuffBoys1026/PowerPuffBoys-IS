@@ -23,66 +23,75 @@ class DashboardScreen extends StatelessWidget {
 
     return RefreshIndicator(
       onRefresh: app.refreshAll,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('${dashboard.dayName}, ${dashboard.date}',
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 16),
-          _Section(
-            title: "Today's classes",
-            empty: 'No classes scheduled today.',
-            children: [
-              for (final c in dashboard.classes)
-                Card(
-                  child: ListTile(
-                    leading: _Dot(color: hexToColor(c.color)),
-                    title: Text('${c.code} · ${c.title}'),
-                    subtitle: Text(
-                        '${formatClock(c.startTime)} – ${formatClock(c.endTime)}${c.room != null ? ' · ${c.room}' : ''}'),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          children: [
+            Text('${dashboard.dayName}, ${dashboard.date}',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            _Section(
+              title: "Today's classes",
+              empty: 'No classes scheduled today.',
+              children: [
+                for (final c in dashboard.classes)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      leading: _Dot(color: hexToColor(c.color)),
+                      title: Text('${c.code} · ${c.title}'),
+                      subtitle: Text(
+                          '${formatClock(c.startTime)} – ${formatClock(c.endTime)}${c.room != null ? ' · ${c.room}' : ''}'),
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _Section(
-            title: 'Due soon',
-            empty: 'Nothing due in the next 7 days.',
-            children: [
-              for (final w in dashboard.dueSoon)
-                Card(
-                  child: ListTile(
-                    leading: Icon(_typeIcon(w.type), color: hexToColor(w.color)),
-                    title: Text(w.title),
-                    subtitle: Text('${w.subjectCode ?? 'General'} · ${dueLabel(w.dueAt)}'),
-                    trailing: w.overdue
-                        ? Chip(
-                            label: const Text('Overdue'),
-                            backgroundColor: Theme.of(context).colorScheme.errorContainer,
-                          )
-                        : null,
+              ],
+            ),
+            const SizedBox(height: 12),
+            _Section(
+              title: 'Due soon',
+              empty: 'Nothing due in the next 7 days.',
+              children: [
+                for (final w in dashboard.dueSoon)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      leading: Icon(_typeIcon(w.type), color: hexToColor(w.color)),
+                      title: Text(w.title),
+                      subtitle: Text('${w.subjectCode ?? 'General'} · ${dueLabel(w.dueAt)}'),
+                      trailing: w.overdue
+                          ? Chip(
+                              label: const Text('Overdue'),
+                              backgroundColor: Theme.of(context).colorScheme.errorContainer,
+                            )
+                          : null,
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _Section(
-            title: 'Attendance warnings',
-            empty: 'All subjects are above the cutoff. Nice.',
-            children: [
-              for (final s in dashboard.attendanceWarnings)
-                Card(
-                  child: ListTile(
-                    leading: Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.error),
-                    title: Text('${s.code} · ${s.title}'),
-                    subtitle: Text(
-                        'Absence rate ${s.absenceRate ?? 0}% · ${s.absent} absent, ${s.late} late'),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _Section(
+              title: 'Attendance warnings',
+              empty: 'All subjects are above the cutoff. Nice.',
+              children: [
+                for (final s in dashboard.attendanceWarnings)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      leading: Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.error),
+                      title: Text('${s.code} · ${s.title}'),
+                      subtitle: Text(
+                          'Absence rate ${s.absenceRate ?? 0}% · ${s.absent} absent, ${s.late} late'),
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
+          ],
+        ),
     );
   }
 

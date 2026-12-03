@@ -63,9 +63,9 @@ class ScheduleScreen extends StatelessWidget {
           : LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                 child: SizedBox(
-                  height: constraints.maxHeight - 24,
+                  height: constraints.maxHeight - 8,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -104,17 +104,19 @@ class _DayColumn extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
             child: Text(dayNames[day], style: Theme.of(context).textTheme.titleSmall),
           ),
           Expanded(
             child: ListView(
+              padding: const EdgeInsets.only(bottom: 8),
               children: [
                 for (final slot in slots)
                   Card(
+                    margin: const EdgeInsets.only(bottom: 8),
                     color: hexToColor(slot.color).withValues(alpha: 0.12),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                      padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

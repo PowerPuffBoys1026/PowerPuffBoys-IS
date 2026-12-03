@@ -64,7 +64,7 @@ class _WorksScreenState extends State<WorksScreen> {
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
             child: Row(
               children: [
                 for (final entry in const {
@@ -74,7 +74,7 @@ class _WorksScreenState extends State<WorksScreen> {
                   'done': 'Done',
                 }.entries)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: 6),
                     child: FilterChip(
                       label: Text(entry.value),
                       selected: _filter == entry.key,
@@ -88,11 +88,14 @@ class _WorksScreenState extends State<WorksScreen> {
             child: works.isEmpty
                 ? const Center(child: Text('Nothing here. Tap + to add school work.'))
                 : ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                     children: [
                       for (final w in works)
                         Card(
+                          margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
+                            dense: true,
+                            visualDensity: VisualDensity.compact,
                             leading: Icon(_typeIcon(w.type), color: hexToColor(w.color)),
                             title: Text(
                               w.title,
