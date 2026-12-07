@@ -87,42 +87,49 @@ class _WorksScreenState extends State<WorksScreen> {
           Expanded(
             child: works.isEmpty
                 ? const Center(child: Text('Nothing here. Tap + to add school work.'))
-                : ListView(
+                : ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    children: [
-                      for (final w in works)
-                        Card(
-                          child: ListTile(
-                            leading: Icon(_typeIcon(w.type), color: hexToColor(w.color)),
-                            title: Text(
-                              w.title,
-                              style: TextStyle(
-                                decoration:
-                                    w.status == 'done' ? TextDecoration.lineThrough : null,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${w.subjectCode ?? 'General'} · ${w.type} · ${dueLabel(w.dueAt)}',
-                            ),
-                            trailing: PopupMenuButton<String>(
-                              onSelected: (value) {
-                                if (value == 'delete') {
-                                  _delete(w);
-                                } else {
-                                  _changeStatus(w, value);
-                                }
-                              },
-                              itemBuilder: (_) => [
-                                const PopupMenuItem(value: 'todo', child: Text('Mark as To do')),
-                                const PopupMenuItem(value: 'doing', child: Text('Mark as Doing')),
-                                const PopupMenuItem(value: 'done', child: Text('Mark as Done')),
-                                const PopupMenuDivider(),
-                                const PopupMenuItem(value: 'delete', child: Text('Delete')),
-                              ],
+                    itemCount: works.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final w = works[index];
+                      return Card(
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          horizontalTitleGap: 12,
+                          leading: Icon(_typeIcon(w.type), color: hexToColor(w.color)),
+                          title: Text(
+                            w.title,
+                            style: TextStyle(
+                              decoration:
+                                  w.status == 'done' ? TextDecoration.lineThrough : null,
                             ),
                           ),
+                          subtitle: Text(
+                            '${w.subjectCode ?? 'General'} · ${w.type}\n${dueLabel(w.dueAt)}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          isThreeLine: true,
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (value) {
+                              if (value == 'delete') {
+                                _delete(w);
+                              } else {
+                                _changeStatus(w, value);
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              const PopupMenuItem(value: 'todo', child: Text('Mark as To do')),
+                              const PopupMenuItem(value: 'doing', child: Text('Mark as Doing')),
+                              const PopupMenuItem(value: 'done', child: Text('Mark as Done')),
+                              const PopupMenuDivider(),
+                              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                            ],
+                          ),
                         ),
-                    ],
+                      );
+                    },
                   ),
           ),
         ],
