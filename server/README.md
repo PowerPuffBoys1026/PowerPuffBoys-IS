@@ -101,12 +101,61 @@ The same API serves Android, iOS, Web and Desktop — there is no separate mobil
 backend. For a phone on the same Wi-Fi:
 
 1. Run `npm run mobile:config` to get the LAN IPv4 address and the exact
-   `flutter run ... --dart-define=API_BASE_URL=http://<pc-ip>:3000/api` command.
+   `flutter run ... --dart-define=API_BASE_URL=...` command. The scheme comes
+   from `API_SCHEME` in `.env` (`http` by default, `https` behind a TLS proxy).
 2. Allow TCP 3000 through Windows Firewall (the script prints the command).
 3. Native apps are not subject to CORS. Flutter Web opened from a phone is:
-   add `http://<pc-ip>:8080` to `CORS_ORIGIN` in `.env` and restart the API.
-4. The Android manifest allows cleartext LAN HTTP for development; use HTTPS
-   for any real deployment.
+   add its origin to `CORS_ORIGIN` in `.env` and restart the API.
+4. Plain HTTP is for local development on a trusted LAN only. Follow the HTTPS
+   setup below for any shared or deployed API.
+
+### HTTPS setup
+
+The API does not terminate TLS itself: a reverse proxy handles HTTPS and the
+Node process stays on plain HTTP behind it. Set `HOST=127.0.0.1` in `.env` so the
+cleartext port is not reachable from the LAN.
+
+**Deployment:** put the API behind Caddy/Nginx/your platform load balancer with
+a publicly trusted certificate, set `API_SCHEME=https` and
+`API_HOST=api.example.com` in `.env`, then restart and run
+`npm run mobile:config`. It prints `https://api.example.com/api/health` and the
+matching `--dart-define` command. Add the Web client's HTTPS origin to
+`CORS_ORIGIN`.
+
+**LAN testing with a local CA** (Windows/PowerShell example):
+
+```powershell
+# 1. Trust a local CA on the PC and issue a cert for the PC's LAN IP.
+choco install mkcert -y
+mkcert -install
+mkdir certs
+mkcert -cert-file certs/local-cert.pem -key-file certs/local-key.pem 192.168.1.25 localhost
+
+# 2. Keep the API on loopback; the proxy listens on 3000.
+#    server/.env: PORT=3001, HOST=127.0.0.1, API_SCHEME=https, API_HOST=192.168.1.25:3000
+```
+
+`Caddyfile` next to the certs:
+
+```caddyfile
+https://192.168.1.25:3000 {
+    tls ./certs/local-cert.pem ./certs/local-key.pem
+    reverse_proxy 127.0.0.1:3001
+}
+```
+
+Run `caddy run` (or the equivalent Nginx `proxy_pass`), then:
+
+1. Copy `rootCA.pem` from the folder printed by `mkcert -CAROOT` to the phone.
+   On Android, install it via **Settings → Security → Encryption & credentials
+   → Install a certificate → CA certificate**. On iOS, open the CA profile and
+   enable it under **Settings → General → About → Certificate Trust Settings**.
+2. Confirm from the phone browser: `https://192.168.1.25:3000/api/health`.
+3. Run `npm run mobile:config` and use the printed HTTPS `API_BASE_URL`.
+
+Self-signed certificates are rejected until the CA is trusted by the phone.
+The Android release manifest must not allow cleartext globally; coordinate the
+debug-only `usesCleartextTraffic` change with the client developer.
 
 Endpoints are payload-compatible with the Flutter client already in `client/`:
 JWTs from login/register are stored on the device and sent as

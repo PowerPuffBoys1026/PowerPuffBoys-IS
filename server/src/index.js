@@ -43,8 +43,8 @@ async function start() {
     const applied = await db.initDb();
     if (applied) console.log(`Applied ${applied} database migration(s).`);
 
-    const server = app.listen(config.port, () => {
-      console.log(`ClassMate API listening on http://localhost:${config.port}`);
+    const server = app.listen(config.port, config.host, () => {
+      console.log(`ClassMate API listening on http://${config.host}:${config.port}`);
       console.log(`Health check:  http://localhost:${config.port}/api/health`);
     });
 
