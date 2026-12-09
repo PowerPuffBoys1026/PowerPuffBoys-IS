@@ -123,6 +123,40 @@ Mobile-specific behaviour:
   are tunable in `.env`. Several phones behind one NAT share an IP, so raise
   the auth limit during a demo if needed.
 
+### Mobile-network tuning
+
+Copy the row that matches your setup into `server/.env`, then restart the API.
+All three settings are optional; the defaults work for a single local device.
+
+| Scenario | `REQUEST_TIMEOUT_MS` | `AUTH_RATE_LIMIT_MAX` | `AUTH_RATE_LIMIT_WINDOW_MS` |
+|---|---:|---:|---:|
+| Local demo, one phone on Wi-Fi | `30000` | `20` | `900000` |
+| Several phones behind one public IP (tunnel / NAT) | `30000` | `100` | `900000` |
+| Slow or unstable Wi-Fi | `60000` | `20` | `900000` |
+
+`AUTH_RATE_LIMIT_MAX` counts login/register attempts **per IP per window**.
+Raising it prevents accidental lockouts when many students share one public IP,
+but it also weakens brute-force protection. Use the smallest value that works
+for the demo and restore the default afterwards. `REQUEST_TIMEOUT_MS` bounds a
+single phone request; raising it hides slow-network symptoms rather than fixing
+them, so check the LAN link first.
+
+Troubleshooting:
+
+- **`Connection refused ... address = localhost`** — the phone is talking to
+  itself. Run `npm run mobile:config` and set that address in the app's Server
+  settings. `localhost` is only valid for the browser on the PC.
+- **`Connection timed out (errno = 110)`** — wrong LAN IP or Windows Firewall
+  blocking TCP 3000. Re-run `npm run mobile:config` and allow the printed
+  inbound rule.
+- **`429` on login/register** — several devices share one public IP. Raise
+  `AUTH_RATE_LIMIT_MAX` for the demo (table above) and restart the API.
+- **Requests cut off on slow Wi-Fi** — raise `REQUEST_TIMEOUT_MS` to `60000`,
+  then verify the phone is on the same LAN and no VPN is active.
+- **Flutter Web from a phone fails** — add `http://<pc-ip>:8080` (or the HTTPS
+  origin) to `CORS_ORIGIN` in `.env` and restart. Native apps are not subject
+  to CORS.
+
 ## Architecture (MVC)
 
 The API follows a Model–View–Controller split:
